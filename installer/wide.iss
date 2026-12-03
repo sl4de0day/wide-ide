@@ -1,6 +1,6 @@
 #define AppName "Wide IDE"
 #ifndef AppVersion
-  #define AppVersion "2.2241126"
+  #define AppVersion "2.3031226"
 #endif
 #define AppPublisher "sl4de"
 #define AppRepo "https://github.com/sl4de0day/wide-ide"

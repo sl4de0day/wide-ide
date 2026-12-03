@@ -2261,7 +2261,7 @@ dependencies = [
 
 [[package]]
 name = "wide"
-version = "2.2.241126"
+version = "2.3.31226"
 dependencies = [
  "http",
  "serde",
