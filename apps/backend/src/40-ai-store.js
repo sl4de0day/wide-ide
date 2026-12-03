@@ -99,7 +99,7 @@ async function readAiSession(id) {
   const file = sessionFile(id);
   if (!file) return null;
   const safe = id.replace(/[^a-zA-Z0-9_-]/g, "");
-  const appDataBase = process.env.APPDATA || (process.platform === "win32" ? node_path.join(node_os.homedir(), "AppData", "Roaming") : (process.env.XDG_CONFIG_HOME || node_path.join(node_os.homedir(), ".config")));
+  const appDataBase = process.env.APPDATA || node_path.join(node_os.homedir(), "AppData", "Roaming");
   const candFiles = [
     file,
     node_path.join(appDataBase, "wide", "ai-sessions", `${safe}.json`),
@@ -387,7 +387,7 @@ function registerAiStoreHandlers() {
         return { ok: false, error: err.message };
       }
     }
-    const appDataBase = process.env.APPDATA || (process.platform === "win32" ? node_path.join(node_os.homedir(), "AppData", "Roaming") : (process.env.XDG_CONFIG_HOME || node_path.join(node_os.homedir(), ".config")));
+    const appDataBase = process.env.APPDATA || node_path.join(node_os.homedir(), "AppData", "Roaming");
     const candFiles = [
       file,
       node_path.join(appDataBase, "wide-app", "active-chat.json"),

@@ -22,9 +22,8 @@
 
 **Wide IDE is the flagship of the Wide ecosystem: an IDE that unifies web development and web security, with AI agents working alongside you. It detects vulnerabilities in real time as you code, enabling secure development from line one, while providing built-in tools to execute full-scale, professional web penetration tests. Whether you are a web pentester, bug bounty hunter, or web developer, Wide is the only tool you need.**
 
-Wide is a high-performance cross-platform application designed for speed and minimal resource usage:
+Wide is a high-performance Windows application designed for speed and minimal resource usage:
 - **Windows:** Native Rust (Win32 + tao/wry + WebView2) host — completely Electron-free.
-- **Linux:** Lightweight Wayland/X11 host running on a dedicated Chromium runtime, offering full Chrome DevTools Protocol (CDP) support, NSS certificate trust, and multi-distro packaging.
 - **Core Engine:** High-speed React renderer paired with a multi-threaded Node.js backend sidecar.
 
 ## Features
@@ -45,28 +44,6 @@ Download the latest `Wide-Setup-*.exe` from the [Releases](https://github.com/sl
 
 The [WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/) is required; the installer provisions it if it is missing.
 
-### Linux
-Download the package corresponding to your Linux distribution from [Releases](https://github.com/sl4de0day/wide-ide/releases/latest):
-- **Universal (.AppImage):**
-  ```bash
-  chmod +x Wide-*-x86_64.AppImage
-  ./Wide-*-x86_64.AppImage
-  ```
-- **Ubuntu / Debian / Kali / Mint (.deb):**
-  ```bash
-  sudo apt install ./wide-ide_*_amd64.deb
-  ```
-- **Fedora / RHEL / openSUSE (.rpm):**
-  ```bash
-  sudo dnf install ./wide-ide-*.rpm
-  ```
-- **Arch Linux / Manjaro (.pkg.tar.zst):**
-  ```bash
-  sudo pacman -U ./wide-ide-*.pkg.tar.zst
-  ```
-
-Wide on Linux features automatic updates, native Wayland support, and auto-trust integration for the Catcher CA certificate across NSS, Firefox, and system trust stores.
-
 ## Building from source
 
 ### Windows
@@ -85,23 +62,6 @@ npm run package
 To produce the installer, compile with Inno Setup:
 ```bash
 iscc installer/wide.iss
-```
-
-### Linux
-Requirements:
-- Linux (x86_64)
-- Node.js 18 or newer
-- npm
-
-```bash
-npm install
-npm run build:linux
-
-npm run package:appimage
-npm run package:deb
-npm run package:rpm
-npm run package:arch
-npm run package:all
 ```
 
 ## Note

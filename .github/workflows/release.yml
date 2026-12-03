@@ -10,60 +10,6 @@ permissions:
   contents: write
 
 jobs:
-  release-linux:
-    name: Build & Package Linux Release
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v7
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v7
-        with:
-          node-version: '22'
-          cache: 'npm'
-
-      - name: Install Linux Packaging Tools
-        run: sudo apt-get update && sudo apt-get install -y zstd
-
-      - name: Install dependencies
-        run: npm install
-
-      - name: Build Renderer & Backend
-        run: npm run build:linux
-
-      - name: Package Linux Archives & DEB
-        run: |
-          npm run package:linux
-          npm run package:deb
-          mkdir -p release
-          cp -f dist/*.tar.gz dist/*.tar.zst dist/*.deb release/
-          npm run checksums
-
-      - name: Upload Linux Release Artifacts
-        uses: actions/upload-artifact@v7
-        with:
-          name: wide-ide-linux-release
-          path: |
-            release/*.tar.gz
-            release/*.tar.zst
-            release/*.deb
-            release/SHA256SUMS
-
-      - name: Publish Linux Assets to GitHub Release
-        if: startsWith(github.ref, 'refs/tags/v')
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          TAG="${GITHUB_REF#refs/tags/}"
-          shopt -s nullglob
-          ASSETS=(release/*.tar.gz release/*.tar.zst release/*.deb release/SHA256SUMS)
-          if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" "${ASSETS[@]}" --clobber
-          else
-            gh release create "$TAG" "${ASSETS[@]}" --title "Wide IDE $TAG" --generate-notes
-          fi
-
   release-windows:
     name: Build & Package Windows Release
     runs-on: windows-latest
@@ -81,7 +27,7 @@ jobs:
         run: npm install --ignore-scripts
 
       - name: Build Renderer & Backend
-        run: npm run build:linux
+        run: npm run build:app
 
       - name: Build Rust Native Host & Package Windows Bundle
         shell: pwsh
@@ -99,6 +45,19 @@ jobs:
             Compress-Archive -Path "dist\wide\*" -DestinationPath "release\Wide-$ver-win-x64.zip" -Force
           }
 
+      - name: Generate SHA256SUMS
+        shell: bash
+        run: |
+          shopt -s nullglob
+          cd release
+          FILES=(*.exe *.zip)
+          if [ ${#FILES[@]} -eq 0 ]; then
+            echo "No Windows release files were produced." >&2
+            exit 1
+          fi
+          LC_ALL=C sha256sum "${FILES[@]}" | sort -k2 > SHA256SUMS
+          cat SHA256SUMS
+
       - name: Upload Windows Release Artifacts
         uses: actions/upload-artifact@v7
         with:
@@ -106,8 +65,9 @@ jobs:
           path: |
             release/*.exe
             release/*.zip
+            release/SHA256SUMS
 
-      - name: Publish Windows Assets to GitHub Release
+      - name: Publish GitHub Release
         if: startsWith(github.ref, 'refs/tags/v')
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -115,30 +75,9 @@ jobs:
         run: |
           TAG="${GITHUB_REF#refs/tags/}"
           shopt -s nullglob
-          ASSETS=(release/*.exe release/*.zip)
-          if [ ${#ASSETS[@]} -gt 0 ]; then
-            if gh release view "$TAG" >/dev/null 2>&1; then
-              gh release upload "$TAG" "${ASSETS[@]}" --clobber
-            else
-              gh release create "$TAG" "${ASSETS[@]}" --title "Wide IDE $TAG" --generate-notes
-            fi
+          ASSETS=(release/*.exe release/*.zip release/SHA256SUMS)
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "${ASSETS[@]}" --clobber
+          else
+            gh release create "$TAG" "${ASSETS[@]}" --title "Wide IDE $TAG" --generate-notes
           fi
-
-  finalize-checksums:
-    name: Publish Combined SHA256SUMS
-    needs: [release-linux, release-windows]
-    if: startsWith(github.ref, 'refs/tags/v')
-    runs-on: ubuntu-latest
-    steps:
-      - name: Generate and Upload Combined SHA256SUMS
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          REPO: ${{ github.repository }}
-        run: |
-          TAG="${GITHUB_REF#refs/tags/}"
-          mkdir -p merged
-          gh release download "$TAG" -R "$REPO" -D merged --clobber
-          rm -f merged/SHA256SUMS
-          (cd merged && LC_ALL=C sha256sum * | sort > SHA256SUMS)
-          cat merged/SHA256SUMS
-          gh release upload "$TAG" merged/SHA256SUMS -R "$REPO" --clobber

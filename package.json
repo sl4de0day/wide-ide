@@ -11,18 +11,13 @@
     "setup": "npm install && npm run configure",
     "configure": "node scripts/cmake.cjs configure",
     "build": "npm run build:renderer && npm run build:backend && npm run build:host",
-    "build:linux": "npm run build:renderer && npm run build:backend",
+    "build:app": "npm run build:renderer && npm run build:backend",
     "build:renderer": "npm --prefix apps/renderer run build",
     "build:backend": "node apps/backend/build.cjs",
     "build:host": "node scripts/cmake.cjs build",
     "package": "npm run build && powershell -ExecutionPolicy Bypass -File native-host/package.ps1",
-    "package:linux": "npm run build:linux && node scripts/package-linux.cjs",
-    "package:arch": "npm run package:linux -- --dir-only && cd installer && makepkg -f && cp -f wide-ide-*.pkg.tar.zst ../dist/",
-    "package:deb": "node scripts/package-deb.cjs",
-    "package:rpm": "node scripts/package-rpm.cjs",
-    "package:appimage": "bash installer/build-appimage.sh",
     "checksums": "node scripts/generate-checksums.cjs",
-    "package:all": "npm run package:linux && npm run package:deb && npm run package:rpm && npm run package:arch && npm run package:appimage",
+    "package:all": "npm run package && npm run checksums",
     "dev:renderer": "npm --prefix apps/renderer run dev",
     "typecheck": "npm --prefix apps/renderer run typecheck && node node_modules/typescript/bin/tsc -p apps/backend/tsconfig.json --noEmit",
     "test": "npm run test:unit && npm run test:smoke",
@@ -33,8 +28,6 @@
     "sync:check": "node scripts/sync-shared.cjs --check",
     "sync:rules": "node scripts/sync-rules.cjs",
     "start": "node scripts/start.cjs",
-    "start:linux": "electron scripts/host-linux.cjs",
-    "dev:linux": "electron scripts/host-linux.cjs --dev",
     "scan": "node scripts/scan.cjs",
     "pitcher": "node scripts/pitcher-run.cjs",
     "catcher": "node scripts/catcher-run.cjs"
@@ -55,12 +48,10 @@
     "@ai-sdk/openai-compatible": "^3.0.96",
     "@modelcontextprotocol/sdk": "^1.32.2",
     "ai": "^7.0.183",
-    "electron": "^45.5.0",
     "esbuild": "^0.28.2",
     "ioredis": "^6.1.0",
     "mysql2": "^3.24.6",
     "pg": "^8.23.1",
     "zod": "^4.6.7"
-  },
-  "main": "scripts/host-linux.cjs"
+  }
 }
